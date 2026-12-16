@@ -17,11 +17,14 @@ def main():
   # Dynamically list and select an available model
   try:
     models = client.models.list()
-    available_models = [m.id for m in models.data if "whisper" not in m.id and "guard" not in m.id]
+    available_models = [
+      m.id for m in models.data
+      if not any(kw in m.id.lower() for kw in ("whisper", "guard", "orpheus", "tts"))
+    ]
     print(f"Available models: {available_models}")
   except Exception as e:
     print(f"Failed to list models: {e}")
-    available_models = ["llama-3.3-70b-versatile"]
+    available_models = ["openai/gpt-oss-120b"]
 
   prompt = "Bioinformatics is the form of Computational Biology"
 

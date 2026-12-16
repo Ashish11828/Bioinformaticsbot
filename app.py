@@ -6,10 +6,20 @@ import os
 import streamlit as st
 from groq import Groq
 
-DEFAULT_MODELS = [
+PREFERRED_MODELS = [
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-20b",
     "llama-3.3-70b-versatile",
     "llama-3.1-8b-instant",
-    "mixtral-8x7b-32768",
+    "allam-2-7b",
+]
+
+DEFAULT_MODELS = [
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-20b",
+    "allam-2-7b",
 ]
 
 EXCLUDED_MODEL_KEYWORDS = (
@@ -62,10 +72,9 @@ def fetch_available_models(api_key: str) -> list[str]:
         )
         if not models:
             return DEFAULT_MODELS.copy()
-        if "llama-3.3-70b-versatile" in models:
-            models.remove("llama-3.3-70b-versatile")
-            models.insert(0, "llama-3.3-70b-versatile")
-        return models
+        prioritized = [m for m in PREFERRED_MODELS if m in models]
+        remaining = [m for m in models if m not in prioritized]
+        return prioritized + remaining
     except Exception:
         return DEFAULT_MODELS.copy()
 
@@ -155,7 +164,7 @@ def main() -> None:
             "System prompt", value=DEFAULT_SYSTEM_PROMPT, height=140
         )
 
-        if st.button("Clear conversation", use_container_width=True):
+        if st.button("Clear conversation", width="stretch"):
             st.session_state.messages = []
             st.rerun()
 
@@ -180,7 +189,7 @@ def main() -> None:
         st.markdown("**Try an example:**")
         cols = st.columns(len(EXAMPLE_PROMPTS))
         for col, example in zip(cols, EXAMPLE_PROMPTS):
-            if col.button(example, use_container_width=True):
+            if col.button(example, width="stretch"):
                 st.session_state.pending_prompt = example
                 st.rerun()
 

@@ -23,11 +23,14 @@ An interactive Streamlit chatbot powered by the [Groq](https://groq.com/) API fo
 
 ```text
 Bioinformaticsbot/
-├── app.py             # Main Streamlit web application (entry point for deployment)
-├── bio.py             # Standalone CLI script for quick Groq API checks
-├── requirements.txt   # Python dependencies (streamlit, groq)
-├── .gitignore         # Ignores virtualenvs, caches, and .streamlit/secrets.toml
-└── LICENSE            # MIT License
+├── app.py                     # Main Streamlit web application (entry point for deployment)
+├── bio.py                     # Standalone CLI script for quick Groq API checks
+├── render.yaml                # Render Blueprint configuration (build/start/health check)
+├── requirements.txt           # Python dependencies (streamlit, groq)
+├── .streamlit/
+│   └── config.toml            # Headless server configuration for cloud hosting
+├── .gitignore                 # Ignores virtualenvs, caches, and .streamlit/secrets.toml
+└── LICENSE                    # MIT License
 ```
 
 ---
@@ -53,7 +56,7 @@ pip install -r requirements.txt
 
 Get an API key from the [Groq Console](https://console.groq.com/keys), then supply it using **any one** of these methods:
 
-- **Option A — Environment variable (recommended for local dev):**
+- **Option A — Environment variable (recommended for local dev & Render):**
   ```bash
   export GROQ_API_KEY="your_groq_api_key"
   ```
@@ -85,6 +88,32 @@ python bio.py
 
 ---
 
+## Deploy on Render
+
+### Option A — Blueprint (`render.yaml`, recommended)
+
+1. Go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint**.
+2. Connect `Ashish11828/Bioinformaticsbot` (`main` branch).
+3. Render automatically loads `render.yaml` and prompts you for `GROQ_API_KEY`.
+4. Enter your Groq API key and click **Apply**.
+
+### Option B — Existing / Manual Web Service
+
+If you are redeploying an existing Render Web Service, verify these settings in your service's **Settings** and **Environment** tabs:
+
+- **Runtime:** `Python 3`
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:**
+  ```bash
+  streamlit run app.py --server.port=${PORT:-10000} --server.address=0.0.0.0 --server.headless=true
+  ```
+- **Health Check Path:** `/_stcore/health`
+- **Environment Variable:** `GROQ_API_KEY` = your Groq API key
+
+Then click **Manual Deploy → Deploy latest commit**.
+
+---
+
 ## Deploy on Streamlit Community Cloud
 
 1. Go to [share.streamlit.io](https://share.streamlit.io) and select **Create app** → **Deploy a public app from GitHub**.
@@ -105,8 +134,8 @@ python bio.py
 `app.py` resolves your Groq API key in the following order:
 
 1. **Sidebar password input** (if provided, overrides server-side config for that session)
-2. **Streamlit Secrets** (`st.secrets["GROQ_API_KEY"]`)
-3. **Environment variable** (`os.environ["GROQ_API_KEY"]`)
+2. **Environment variable** (`os.environ["GROQ_API_KEY"]` — used on Render and local shells)
+3. **Streamlit Secrets** (`st.secrets["GROQ_API_KEY"]` — used on Streamlit Community Cloud)
 
 > **Security note:** Never hardcode API keys in source files or commit `.streamlit/secrets.toml` to version control.
 

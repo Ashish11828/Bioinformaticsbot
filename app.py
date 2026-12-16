@@ -45,17 +45,17 @@ EXAMPLE_PROMPTS = [
 
 
 def get_configured_api_key() -> tuple[str | None, str | None]:
-    """Return (api_key, source) from Streamlit secrets or environment variables."""
+    """Return (api_key, source) from environment variables or Streamlit secrets."""
+    env_key = os.environ.get("GROQ_API_KEY")
+    if env_key and env_key.strip():
+        return env_key.strip(), "environment variable"
+
     try:
         secret_key = st.secrets.get("GROQ_API_KEY")
         if secret_key and str(secret_key).strip():
             return str(secret_key).strip(), "Streamlit secrets"
     except Exception:
         pass
-
-    env_key = os.environ.get("GROQ_API_KEY")
-    if env_key and env_key.strip():
-        return env_key.strip(), "environment variable"
 
     return None, None
 
